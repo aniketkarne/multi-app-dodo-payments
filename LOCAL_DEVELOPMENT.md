@@ -180,7 +180,7 @@ python scripts/setup_sample_data.py
 **Output:**
 ```
 🚀 Setting up sample data...
-✅ Created app:anikets-suppper-app
+✅ Created app: anikets-suppper-app
    App Secret: sk_anikets_app_xxxxx
 ✅ Created product: 10 Credits
 ✅ Created product: 50 Credits
@@ -192,7 +192,7 @@ python scripts/setup_sample_data.py
 
 ```bash
 # Generate API key for your app
-python scripts/generate_api_key.pyanikets-suppper-app
+python scripts/generate_api_key.py anikets-suppper-app
 ```
 
 **Save the API key shown!** You'll need it for all API requests.
@@ -432,7 +432,8 @@ echo "Testing health endpoint..."
 curl $BASE_URL/health
 
 echo "\nTesting products endpoint..."
-curl $BASE_URL/products/anikets-suppper-app-H "X-API-Key: $API_KEY"
+curl $BASE_URL/products/anikets-suppper-app \
+  -H "X-API-Key: $API_KEY"
 
 echo "\nTesting checkout endpoint..."
 curl -X POST $BASE_URL/payments/checkout \

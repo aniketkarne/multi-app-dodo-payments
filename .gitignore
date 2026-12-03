@@ -72,6 +72,9 @@ Thumbs.db
 *_secret*
 *_key*
 *credentials*
+# ...but source files whose names merely contain those words are code
+!scripts/*.py
+!tests/*.py
 *.pem
 *.key
 *.crt

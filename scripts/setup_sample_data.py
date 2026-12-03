@@ -1,5 +1,9 @@
 """
-Setup script to populate sample data for testing
+Setup script to populate sample data for testing.
+
+Creates the app and products the docs (README.md, QUICKSTART.md,
+LOCAL_DEVELOPMENT.md, PROJECT_STRUCTURE.md) use in their examples.
+tests/test_sample_docs_contract.py pins that contract.
 """
 import sys
 import os
@@ -13,6 +17,61 @@ from decimal import Decimal
 import secrets
 import hashlib
 
+# The app every documented example talks to
+SAMPLE_APP_NAME = "anikets-suppper-app"
+SAMPLE_APP_DISPLAY_NAME = "Anikets Supper App"
+
+# product_type defaults to ONE_TIME
+SAMPLE_PRODUCTS = [
+    {
+        "product_id": "credits_10",
+        "product_name": "10 Credits",
+        "description": "Perfect for trying out",
+        "price": Decimal("0.99"),
+        "credits_granted": 10,
+        "is_popular": False,
+        "display_order": 1
+    },
+    {
+        "product_id": "credits_50",
+        "product_name": "50 Credits",
+        "description": "Most popular package",
+        "price": Decimal("2.99"),
+        "credits_granted": 50,
+        "is_popular": True,
+        "display_order": 2
+    },
+    {
+        "product_id": "credits_100",
+        "product_name": "100 Credits",
+        "description": "Best value for money",
+        "price": Decimal("4.99"),
+        "credits_granted": 100,
+        "is_popular": False,
+        "display_order": 3
+    },
+    {
+        "product_id": "sub_monthly",
+        "product_name": "Pro Monthly",
+        "description": "Unlimited resumes + premium features",
+        "price": Decimal("9.99"),
+        "credits_granted": 0,
+        "product_type": ProductType.SUBSCRIPTION,
+        "is_popular": False,
+        "display_order": 4
+    },
+    {
+        "product_id": "sub_yearly",
+        "product_name": "Pro Yearly",
+        "description": "Unlimited resumes + premium features",
+        "price": Decimal("49.99"),
+        "credits_granted": 0,
+        "product_type": ProductType.SUBSCRIPTION,
+        "is_popular": False,
+        "display_order": 5
+    }
+]
+
 
 def setup_sample_data():
     """Create sample app and products"""
@@ -23,20 +82,20 @@ def setup_sample_data():
         
         # Check if app already exists
         existing_app = db.query(AppRegistry).filter(
-            AppRegistry.app_name == "resumerobotai-web"
+            AppRegistry.app_name == SAMPLE_APP_NAME
         ).first()
         
         if existing_app:
-            print("⚠️  App 'resumerobotai-web' already exists. Skipping app creation.")
+            print(f"⚠️  App '{SAMPLE_APP_NAME}' already exists. Skipping app creation.")
             app = existing_app
         else:
-            # Create sample app
-            app_secret = f"sk_anikets_app_{secrets.token_urlsafe(32)}"
+            # Create sample app (same secret format as /apps/register)
+            app_secret = f"sk_{SAMPLE_APP_NAME}_{secrets.token_urlsafe(32)}"
             app_secret_hash = hashlib.sha256(app_secret.encode()).hexdigest()
             
             app = AppRegistry(
-                app_name="resumerobotai-web",
-                app_display_name="Resume Robot AI - Web",
+                app_name=SAMPLE_APP_NAME,
+                app_display_name=SAMPLE_APP_DISPLAY_NAME,
                 app_secret_key=app_secret_hash,
                 callback_url="http://localhost:8001/payment/webhook",
                 success_redirect_base="http://localhost:5173/payment/success",
@@ -55,67 +114,8 @@ def setup_sample_data():
             print(f"   App Secret: {app_secret}")
         
         # Create sample products
-        products = [
-            {
-                "product_id": "starterr",
-                "product_name": "25 Credits",
-                "description": "Perfect for trying out",
-                "price": Decimal("2.99"),
-                "credits_granted": 25,
-                "is_popular": False,
-                "display_order": 1
-            },
-            {
-                "product_id": "pro",
-                "product_name": "60 Credits",
-                "description": "Most popular package",
-                "price": Decimal("5.99"),
-                "credits_granted": 60,
-                "is_popular": True,
-                "display_order": 2
-            },
-            {
-                "product_id": "popular",
-                "product_name": "120 Credits",
-                "description": "Best value for money",
-                "price": Decimal("9.99"),
-                "credits_granted": 120,
-                "is_popular": False,
-                "display_order": 3
-            },
-            {
-                "product_id": "credits_500",
-                "product_name": "500 Credits",
-                "description": "For power users",
-                "price": Decimal("199.99"),
-                "credits_granted": 500,
-                "is_popular": False,
-                "display_order": 4
-            },
-            {
-                "product_id": "sub_monthly",
-                "product_name": "Pro Monthly",
-                "description": "Unlimited resumes + premium features",
-                "price": Decimal("9.99"),
-                "credits_granted": 0,
-                "product_type": ProductType.SUBSCRIPTION,
-                "is_popular": False,
-                "display_order": 5
-            },
-            {
-                "product_id": "sub_yearly",
-                "product_name": "Pro Yearly",
-                "description": "Unlimited resumes + premium features",
-                "price": Decimal("49.99"),
-                "credits_granted": 0,
-                "product_type": ProductType.SUBSCRIPTION,
-                "is_popular": False,
-                "display_order": 5
-            }
-        ]
-        
         created_count = 0
-        for product_data in products:
+        for product_data in SAMPLE_PRODUCTS:
             # Check if product exists
             existing_product = db.query(ProductCatalog).filter(
                 ProductCatalog.app_name == app.app_name,
@@ -124,8 +124,8 @@ def setup_sample_data():
             
             if not existing_product:
                 # Set default product_type if not provided
-                if "product_type" not in product_data:
-                    product_data["product_type"] = ProductType.ONE_TIME
+                product_data = dict(product_data)
+                product_data.setdefault("product_type", ProductType.ONE_TIME)
                 
                 product = ProductCatalog(
                     app_name=app.app_name,
@@ -166,7 +166,5 @@ def setup_sample_data():
     finally:
         db.close()
 
-
 if __name__ == "__main__":
     setup_sample_data()
-

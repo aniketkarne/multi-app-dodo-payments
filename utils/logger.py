@@ -295,17 +295,23 @@ def get_logger(name: str) -> logging.Logger:
 class LoggerAdapter(logging.LoggerAdapter):
     """
     Logger adapter to add extra context to logs
+
+    Context fields land in record.extra_fields, where JsonFormatter and
+    MixpanelHandler read them. Keeping them out of the record's top-level
+    attributes also means reserved names (message, levelname, module, ...)
+    are safe as context keys instead of raising KeyError at log time.
     """
     
     def process(self, msg, kwargs):
-        # Add extra_fields to record
-        if 'extra' not in kwargs:
-            kwargs['extra'] = {}
+        extra = kwargs.get('extra')
+        if extra is None:
+            extra = {}
+            kwargs['extra'] = extra
         
-        # Merge context
-        if self.extra:
-            for key, value in self.extra.items():
-                kwargs['extra'][key] = value
+        # Context forms the base; call-site extra_fields win on conflict
+        fields = dict(self.extra or {})
+        fields.update(extra.get('extra_fields') or {})
+        extra['extra_fields'] = fields
         
         return msg, kwargs
 

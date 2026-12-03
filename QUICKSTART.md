@@ -86,7 +86,7 @@ docker exec dodo-payments-service python scripts/setup_sample_data.py
 
 You'll see output like:
 ```
-✅ Created app:anikets-suppper-app
+✅ Created app: anikets-suppper-app
    App Secret: sk_anikets_app_xxxxx
 ✅ Created product: 10 Credits
 ✅ Created product: 50 Credits
@@ -96,7 +96,7 @@ You'll see output like:
 ## Step 5: Generate API Key
 
 ```bash
-docker exec dodo-payments-service python scripts/generate_api_key.pyanikets-suppper-app
+docker exec dodo-payments-service python scripts/generate_api_key.py anikets-suppper-app
 ```
 
 Save the API key shown - you'll need it for all requests!
@@ -211,7 +211,7 @@ docker-compose logs payment-db
 ### API key not working
 ```bash
 # Generate new key
-docker exec dodo-payments-service python scripts/generate_api_key.pyanikets-suppper-app
+docker exec dodo-payments-service python scripts/generate_api_key.py anikets-suppper-app
 
 # Check key in database
 docker exec -it dodo-payments-db mysql -u payment_user -p

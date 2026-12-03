@@ -182,7 +182,7 @@ Generates API key for app:
 
 Usage:
 ```bash
-python scripts/generate_api_key.pyanikets-suppper-app
+python scripts/generate_api_key.py anikets-suppper-app
 ```
 
 ## 🐳 Docker Files
@@ -299,7 +299,7 @@ See `payments-db-structure.sql` for full schema.
 ### Manual Testing
 1. Start services: `docker-compose up`
 2. Setup data: `python scripts/setup_sample_data.py`
-3. Generate key: `python scripts/generate_api_key.pyanikets-suppper-app`
+3. Generate key: `python scripts/generate_api_key.py anikets-suppper-app`
 4. Test API: `curl http://localhost:8001/health`
 
 ### Automated Testing

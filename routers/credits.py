@@ -1,7 +1,7 @@
 """
 Credit Management Endpoints
 """
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
 from typing import List, Optional
@@ -116,11 +116,11 @@ async def deduct_credits(
 async def get_transaction_history(
     app_name: str,
     user_id: str,
-    limit: int = 20,
+    limit: int = Query(20, ge=1, le=100),
     db: Session = Depends(get_db),
     authenticated_app: str = Depends(get_current_app_name)
 ):
-    """Get user's credit transaction history"""
+    """Get user's credit transaction history (newest first, 1-100 rows)"""
     if app_name != authenticated_app:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

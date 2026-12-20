@@ -10,7 +10,11 @@ import time
 from config.config import get_settings
 from services.database import init_db
 from routers import payments, products, credits, apps
-from middleware.correlation import CorrelationIdMiddleware
+from middleware.correlation import (
+    CorrelationIdMiddleware,
+    correlation_id_for,
+    correlation_id_var,
+)
 from utils.logger import setup_logging, get_logger
 
 settings = get_settings()
@@ -51,9 +55,6 @@ app = FastAPI(
     docs_url="/docs" if not settings.is_production else None,
     redoc_url="/redoc" if not settings.is_production else None
 )
-
-# Add correlation ID middleware (first, so it's available to all other middleware)
-app.add_middleware(CorrelationIdMiddleware)
 
 # CORS middleware
 app.add_middleware(
@@ -124,6 +125,13 @@ async def log_requests(request: Request, call_next):
     return response
 
 
+# Correlation ID middleware is added last so it wraps everything above it
+# (Starlette runs user middleware in reverse registration order, so the last
+# add_middleware call is the outermost). That is what makes the correlation ID
+# visible to the request logger above and stamped on CORS preflight responses.
+app.add_middleware(CorrelationIdMiddleware)
+
+
 # Include routers
 app.include_router(payments.router)
 app.include_router(products.router)
@@ -158,10 +166,20 @@ async def health_check():
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     """Handle uncaught exceptions"""
-    logger.error(f"❌ Unhandled exception: {str(exc)}", exc_info=True)
-    
+    # Starlette renders this response from ServerErrorMiddleware, which sits
+    # outside every user middleware, so the correlation middleware has already
+    # reset its context variable by the time we get here. Re-establish it so the
+    # error log line and the response both carry the trace ID.
+    correlation_id = correlation_id_for(request)
+    token = correlation_id_var.set(correlation_id)
+    try:
+        logger.error(f"❌ Unhandled exception: {str(exc)}", exc_info=True)
+    finally:
+        correlation_id_var.reset(token)
+
     return JSONResponse(
         status_code=500,
+        headers={"X-Correlation-ID": correlation_id},
         content={
             "detail": "Internal server error",
             "error": str(exc) if not settings.is_production else "An error occurred"

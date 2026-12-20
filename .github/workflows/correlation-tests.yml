@@ -1,0 +1,43 @@
+name: correlation-tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: pytest (${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          # Only what main.py + middleware/correlation.py need at import time.
+          # The full requirements.txt pulls MySQL client libs and the Dodo SDK's
+          # whole dependency tree; these tests never open a DB connection.
+          pip install pytest
+          pip install "fastapi==0.109.0" "pydantic-settings==2.1.0" "sqlalchemy>=2.0.25,<3.0.0"
+          pip install "pymysql==1.1.0" "dodopayments==1.53.5" "httpx==0.26.0"
+
+      - name: Run correlation plumbing tests
+        env:
+          DODO_API_KEY: ci-placeholder
+          WEBHOOK_SIGNING_SECRET: whsec_dGVzdF9zZWNyZXRfa2V5MTIzNDU2Nzg=
+          API_KEY_ENCRYPTION_KEY: ci-encryption-key-with-at-least-32-chars
+          MYSQL_HOST: localhost
+          MYSQL_USER: ci
+          MYSQL_PASSWORD: ci
+          MYSQL_DATABASE: ci
+        run: pytest tests/test_correlation_plumbing.py -v

@@ -1,0 +1,7 @@
+# Test and lint tooling. Not installed into the runtime image.
+-r requirements.txt
+
+pytest==7.4.4
+pytest-asyncio==0.23.3
+pytest-cov==4.1.0
+PyYAML==6.0.3

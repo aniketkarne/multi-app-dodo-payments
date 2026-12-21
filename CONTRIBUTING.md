@@ -101,8 +101,8 @@ python -m venv venv
 source venv/bin/activate  # Windows: venv\Scripts\activate
 
 # Install dependencies
-pip install -r requirements.txt
-pip install -r requirements-dev.txt  # If available
+pip install -r requirements.txt      # runtime
+pip install -r requirements-dev.txt  # test + lint tooling
 
 # Setup database
 mysql -u root -p < payments-db-structure.sql

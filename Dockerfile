@@ -1,5 +1,5 @@
 # Multi-stage build for Dodo Payments Microservice
-FROM python:3.11-slim as base
+FROM python:3.11-slim-bookworm AS base
 
 # Set working directory
 WORKDIR /app
@@ -28,8 +28,11 @@ USER appuser
 EXPOSE 8001
 
 # Health check
+# urlopen raises on any non-2xx, so a failing /health marks the container
+# unhealthy instead of passing on a 500. Reads SERVICE_PORT so the probe
+# follows the port the app is actually bound to.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-    CMD python -c "import requests; requests.get('http://localhost:8001/health')" || exit 1
+    CMD python -c "import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:'+os.environ.get('SERVICE_PORT','8001')+'/health', timeout=5)" || exit 1
 
 # Run application
 CMD ["python", "main.py"]

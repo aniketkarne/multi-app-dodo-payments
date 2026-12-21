@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # Payment Service
   payment-service:
@@ -39,7 +37,8 @@ services:
       # CORS
       - CORS_ORIGINS=http://localhost:3000,http://localhost:5173
     depends_on:
-      - payment-db
+      payment-db:
+        condition: service_healthy
     networks:
       - payment-network
     restart: unless-stopped
